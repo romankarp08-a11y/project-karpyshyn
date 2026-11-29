@@ -1,0 +1,64 @@
+@startuml
+autonumber
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+
+header Проєкт: Інтернет-магазин одягу «TrendWave» | Автор: Карпишин Роман (КН-4)
+title Діаграма послідовності: UC-04 Оформлення замовлення
+footer Версія: v1.0 | Дата: 29.11.2026
+
+actor "Покупець" as C
+participant "CheckoutUI" as UI
+participant "Cart" as Cart
+participant "ProductSKU" as SKU
+participant "Order" as Ord
+participant "Payment" as Pay
+
+C -> UI : підтвердити замовлення(deliveryData, paymentType)
+activate UI
+
+UI -> Cart : calculateTotal()
+activate Cart
+Cart --> UI : totalAmount
+deactivate Cart
+
+loop Для кожної позиції (CartItem) у кошику
+  UI -> SKU : checkAvailability(item.quantity)
+  activate SKU
+  SKU --> UI : isAvailable
+  deactivate SKU
+end
+
+alt Усі товари в наявності [allAvailable == true]
+  UI -> Ord : createOrder(customer, deliveryData, totalAmount)
+  activate Ord
+  Ord --> UI : order (status = "Нове")
+  
+  loop Для кожної позиції замовлення
+    UI -> SKU : reserveStock(item.quantity)
+    activate SKU
+    SKU --> UI : залишок списано
+    deactivate SKU
+  end
+
+  opt Спосіб оплати == "Онлайн карткою"
+    UI -> Pay : process(paymentProcessor)
+    activate Pay
+    Pay --> UI : paymentConfirmed (true)
+    deactivate Pay
+    UI -> Ord : confirm()
+  end
+
+  UI -> Cart : clear()
+  activate Cart
+  Cart --> UI : кошик очищено
+  deactivate Cart
+
+  Ord --> UI : orderNumber
+  deactivate Ord
+  UI --> C : сторінка успішного замовлення (orderNumber)
+else Товару недостатньо на складі [allAvailable == false]
+  UI --> C : помилка: позиція закінчилась на складі
+end
+deactivate UI
+@enduml
