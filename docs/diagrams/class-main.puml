@@ -31,6 +31,7 @@ class Customer {
   - hipsCm: int
   + updateMeasurements(h: int, c: int, w: int, hips: int): void
   + getOrderHistory(): List<Order>
+  + getMeasurements(): Map<string, int>
 }
 
 class Manager {
@@ -101,6 +102,7 @@ class Order {
   - ttnNumber: string
   - totalAmount: decimal
   - createdAt: datetime
+  + createOrder(c: Customer, addr: string, total: decimal): Order
   + confirm(): void
   + cancel(): void
   + assignTTN(ttn: string): void
