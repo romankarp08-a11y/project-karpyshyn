@@ -1,0 +1,19 @@
+@startuml
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+
+header Проєкт: Інтернет-магазин одягу «TrendWave» | Автор: Карпишин Роман (КН-4)
+title Діаграма комунікації: Підбір розміру одягу (UC-02)
+footer Версія: v1.0 | Дата: 29.11.2026
+
+actor ":Покупець" as C
+rectangle ":ProductPageUI" as UI
+rectangle ":Customer" as Cust
+rectangle ":Product" as P
+rectangle ":ProductSKU" as SKU
+
+C -right- UI : 1: запитПідборуРозміру(productId)\n4: передатиЗаміри(h, c, w, hips)\n7: відобразитиРезультат("L", вНаявності)
+UI -up- Cust : 2: getMeasurements()\n3: [авторизований] заміриПрофілю
+UI -down- P : 5: recommendSize(customer)
+UI -right- SKU : 6: checkAvailability(1)
+@enduml
