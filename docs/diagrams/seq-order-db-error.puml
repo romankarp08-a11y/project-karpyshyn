@@ -1,0 +1,37 @@
+@startuml
+autonumber
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+
+header Проєкт: Інтернет-магазин одягу «TrendWave» | Автор: Карпишин Роман (КН-4)
+title Діаграма послідовності (Виняток): Недоступність БД при оформленні замовлення
+footer Версія: v1.0 | Дата: 29.11.2026
+
+actor "Покупець" as C
+participant "CheckoutUI" as UI
+participant "OrderService" as Srv
+participant "Database\n(PostgreSQL)" as DB
+participant "ErrorLogger" as Log
+
+C -> UI : натиснути «Підтвердити замовлення»
+activate UI
+
+UI -> Srv : submitOrder(cartId, deliveryData)
+activate Srv
+
+Srv -> DB : beginTransaction()
+activate DB
+DB --x Srv : ConnectionTimeoutException (БД недоступна)
+deactivate DB
+
+Srv -> Log : logCritical("DB_CONN_FAILED", timestamp, cartId, stackTrace)
+activate Log
+Log --> Srv : запис збережено у файл/Sentry
+deactivate Log
+
+Srv --> UI : ErrorResponse(503, "Тимчасові технічні роботи")
+deactivate Srv
+
+UI --> C : Повідомлення: «Сервіс тимчасово недоступний.\nВаш кошик збережено, спробуйте через кілька хвилин»
+deactivate UI
+@enduml
