@@ -1,0 +1,40 @@
+@startuml
+autonumber
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+
+header Проєкт: Інтернет-магазин одягу «TrendWave» | Автор: Карпишин Роман (КН-4)
+title Діаграма послідовності: UC-11 Обробка замовлення та генерація ТТН
+footer Версія: v1.0 | Дата: 29.11.2026
+
+actor "Менеджер" as M
+participant "AdminPanelUI" as UI
+participant "Manager" as Mgr
+participant "Order" as Ord
+participant "DeliveryAPI\n(Нова Пошта)" as API
+
+M -> UI : натиснути «Сформувати ТТН»(orderId)
+activate UI
+
+UI -> Mgr : updateOrderStatus(orderId, "Підготовка")
+activate Mgr
+Mgr --> UI : доступ підтверджено
+deactivate Mgr
+
+UI -> API : createWaybill(recipientData, weight)
+activate API
+
+alt API повернуло номер ТТН [status == 200]
+  API --> UI : ttnNumber ("20450987654321")
+  UI -> Ord : assignTTN(ttnNumber)
+  activate Ord
+  Ord --> UI : status = "Відправлено"
+  deactivate Ord
+  UI --> M : ТТН збережено, статус оновлено
+else Помилка валідації або тайм-аут API [status != 200]
+  API --> UI : errorMessage
+  UI --> M : показати помилку та відкрити ручне введення ТТН
+end
+deactivate API
+deactivate UI
+@enduml
