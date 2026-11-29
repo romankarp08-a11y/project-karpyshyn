@@ -1,0 +1,39 @@
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+
+LAYOUT_WITH_LEGEND()
+
+header Проєкт: Інтернет-магазин одягу «TrendWave» | Автор: Карпишин Роман (КН-4)
+title Діаграма контейнерів (C4 Level 2): Модульний моноліт «TrendWave»
+footer Версія: v1.0 | Дата: 29.11.2026
+
+Person(customer, "Покупець / Гість", "Переглядає каталог, підбирає розмір, оформлює замовлення")
+Person(manager, "Менеджер / Адмін", "Керує товарами, залишками SKU та обробляє замовлення")
+
+System_Boundary(trendwave, "Інтернет-магазин одягу «TrendWave»") {
+    Container(nginx, "Веб-сервер / Reverse Proxy", "Nginx", "Термінація SSL, роздача статичних медіафайлів, балансування та кешування")
+    Container(spa, "Клієнтський веб-застосунок (SPA)", "React 18, TypeScript, Vite", "Інтерфейс каталогу, калькулятор підбору розміру, кошик та адмін-панель")
+    Container(api, "Backend API (Модульний моноліт)", "Node.js 20, Express / NestJS", "REST API з ізольованими бізнес-модулями: Catalog, Sizing, Cart, Orders, Users")
+    ContainerDb(db, "Основна база даних", "PostgreSQL 16", "Зберігає користувачів, товари, варіації SKU, таблиці лекал, замовлення та відгуки")
+    ContainerDb(redis, "Кеш та сесії", "Redis 7", "Кешування фільтрів каталогу, тимчасових кошиків гостей та черги фонових задач")
+}
+
+System_Ext(payment, "Платіжний шлюз", "LiqPay / Stripe API (еквайринг)")
+System_Ext(delivery, "Служба доставки", "Нова Пошта API (відділення, генерація ТТН)")
+System_Ext(notify, "Сервіс сповіщень", "SMTP / SMS Gateway (підтвердження замовлень)")
+
+Rel(customer, nginx, "Відвідує сайт", "HTTPS")
+Rel(manager, nginx, "Працює в адмін-панелі", "HTTPS")
+
+Rel(nginx, spa, "Віддає статику фронтенду", "HTTPS")
+Rel(nginx, api, "Проксіює API-запити (/api/*)", "HTTP/JSON")
+Rel(spa, api, "Викликає методи бізнес-логіки", "REST / JSON (HTTPS)")
+
+Rel(api, db, "Читає та записує транзакційні дані", "TCP / SQL (Prisma ORM)")
+Rel(api, redis, "Кешує каталог та зберігає кошики", "TCP")
+
+Rel(api, payment, "Ініціює оплату та приймає вебхуки", "REST / HTTPS")
+Rel(api, delivery, "Отримує довідник відділень та створює ТТН", "REST / HTTPS")
+Rel(api, notify, "Надсилає чеки та трек-номери", "SMTP / HTTPS")
+
+@enduml
