@@ -1,0 +1,45 @@
+@startuml
+autonumber
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+
+header Проєкт: Інтернет-магазин одягу «TrendWave» | Автор: Карпишин Роман (КН-4)
+title Діаграма послідовності: UC-02 Підбір розміру за параметрами фігури
+footer Версія: v1.0 | Дата: 29.11.2026
+
+actor "Покупець" as C
+participant "ProductPage\n(UI)" as UI
+participant "Product" as P
+participant "Customer" as Cust
+participant "ProductSKU" as SKU
+
+C -> UI : натиснути «Підібрати розмір»(productId)
+activate UI
+
+opt Покупець авторизований
+  UI -> Cust : getMeasurements()
+  activate Cust
+  Cust --> UI : {heightCm, chestCm, waistCm, hipsCm}
+  deactivate Cust
+end
+
+UI --> C : відобразити форму замірів
+C -> UI : вводить заміри та натискає «Розрахувати»
+
+UI -> P : recommendSize(customer)
+activate P
+P --> UI : recommendedSize ("L")
+deactivate P
+
+UI -> SKU : checkAvailability(qty = 1)
+activate SKU
+alt Розмір є в наявності [stockQty >= 1]
+  SKU --> UI : true
+  UI --> C : підсвітити розмір «L» як доступний
+else Розмір закінчився [stockQty == 0]
+  SKU --> UI : false
+  UI --> C : показати «L» (немає в наявності) та сповістити про надходження
+end
+deactivate SKU
+deactivate UI
+@enduml
