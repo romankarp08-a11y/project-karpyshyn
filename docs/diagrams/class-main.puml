@@ -1,0 +1,149 @@
+@startuml
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #1565C0
+  HeaderBackgroundColor #E3F2FD
+  AbstractHeaderBackgroundColor #EDE7F6
+  InterfaceHeaderBackgroundColor #E8F5E9
+}
+
+header Проєкт: Інтернет-магазин одягу «TrendWave» | Автор: Карпишин Роман (КН-4)
+title Діаграма класів предметної області (Class Diagram)
+footer Версія: v1.0 | Дата: 29.11.2026
+
+abstract class User {
+  # id: int
+  # email: string
+  # passwordHash: string
+  # createdAt: datetime
+  + login(email: string, pass: string): boolean
+  + logout(): void
+}
+
+class Customer {
+  - fullName: string
+  - phone: string
+  - heightCm: int
+  - chestCm: int
+  - waistCm: int
+  - hipsCm: int
+  + updateMeasurements(h: int, c: int, w: int, hips: int): void
+  + getOrderHistory(): List<Order>
+}
+
+class Manager {
+  - employeeCode: string
+  - department: string
+  + updateOrderStatus(orderId: int, status: string): void
+}
+
+User <|-- Customer
+User <|-- Manager
+
+class Category {
+  - id: int
+  - name: string
+  - slug: string
+  + getProducts(): List<Product>
+}
+
+class Product {
+  - id: int
+  - title: string
+  - description: string
+  - basePrice: decimal
+  - fitType: string
+  - fabricComposition: string
+  + getAvailableSkus(): List<ProductSKU>
+  + recommendSize(c: Customer): string
+}
+
+class ProductSKU {
+  - id: int
+  - skuCode: string
+  - color: string
+  - sizeLabel: string
+  - stockQty: int
+  + checkAvailability(qty: int): boolean
+  + reserveStock(qty: int): void
+  + releaseStock(qty: int): void
+}
+
+class Review {
+  - id: int
+  - rating: int
+  - comment: string
+  - createdAt: datetime
+  + publish(): void
+}
+
+class Cart {
+  - id: int
+  - updatedAt: datetime
+  + addItem(sku: ProductSKU, qty: int): void
+  + removeItem(skuId: int): void
+  + calculateTotal(): decimal
+  + clear(): void
+}
+
+class CartItem {
+  - quantity: int
+  + getSubtotal(): decimal
+}
+
+class Order {
+  - id: int
+  - orderNumber: string
+  - status: string
+  - deliveryAddress: string
+  - ttnNumber: string
+  - totalAmount: decimal
+  - createdAt: datetime
+  + confirm(): void
+  + cancel(): void
+  + assignTTN(ttn: string): void
+}
+
+class OrderItem {
+  - quantity: int
+  - fixedPrice: decimal
+  + getSubtotal(): decimal
+}
+
+interface IPaymentProcessor {
+  + initiatePayment(order: Order): string
+  + verifyCallback(payload: string): boolean
+}
+
+class Payment {
+  - id: int
+  - transactionId: string
+  - provider: string
+  - amount: decimal
+  - status: string
+  + process(processor: IPaymentProcessor): boolean
+}
+
+' Зв'язки каталогу
+Category "1" -- "0..*" Product : містить >
+Product "1" *-- "1..*" ProductSKU : складається з >
+Product "1" -- "0..*" Review : має >
+Customer "1" -- "0..*" Review : залишає >
+
+' Зв'язки кошика (агрегація)
+Customer "1" -- "0..1" Cart : володіє >
+Cart "1" o-- "0..*" CartItem : містить >
+CartItem "0..*" --> "1" ProductSKU : посилається на >
+
+' Зв'язки замовлення (композиція)
+Customer "1" -- "0..*" Order : оформлює >
+Manager "1" -- "0..*" Order : обробляє >
+Order "1" *-- "1..*" OrderItem : включає >
+OrderItem "0..*" --> "1" ProductSKU : фіксує >
+
+' Зв'язки оплати
+Order "1" -- "0..1" Payment : оплачується >
+Payment ..> IPaymentProcessor : використовує >
+@enduml
