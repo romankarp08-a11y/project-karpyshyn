@@ -16,3 +16,4 @@
 - [Діаграма варіантів використання (Use Case)](docs/09-use-case.md)
 - [Діаграма класів програмної системи](docs/10-class-diagram.md)
 - [Діаграми послідовності та комунікації](docs/11-interaction-diagrams.md)
+- [Проєктування архітектури та ADR-001](docs/07-architecture/README.md)
